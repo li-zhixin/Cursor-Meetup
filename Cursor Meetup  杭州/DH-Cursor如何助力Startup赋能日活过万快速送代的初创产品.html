@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cursor 使用分享 - 苹果风格PPT</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", sans-serif;
+            background: #f5f5f7;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .presentation-container {
+            width: 90vw;
+            height: 50.625vw;
+            max-width: 1280px;
+            max-height: 720px;
+            background: #000;
+            border-radius: 12px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .slide {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            opacity: 0;
+            transition: opacity 0.6s ease-in-out;
+            padding: 40px 30px 60px 30px;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .slide.active {
+            opacity: 1;
+        }
+
+        .slide h1 {
+            font-size: 56px;
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            margin-bottom: 20px;
+            line-height: 1.1;
+        }
+
+        .slide h2 {
+            font-size: 36px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            margin-bottom: 20px;
+            line-height: 1.2;
+        }
+
+        .slide h3 {
+            font-size: 28px;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            margin-bottom: 16px;
+            color: #0071e3;
+        }
+
+        .slide p {
+            font-size: 18px;
+            font-weight: 300;
+            line-height: 1.5;
+            margin-bottom: 12px;
+            color: #ccc;
+        }
+
+        .slide .subtitle {
+            font-size: 28px;
+            font-weight: 600;
+            color: #ccc;
+            margin-bottom: 40px;
+        }
+
+        /* 配图区域 */
+        .image-placeholder {
+            width: 85%;
+            height: 60vh;
+            max-height: 400px;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 20px 0;
+            font-size: 16px;
+            color: #666;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+        }
+
+        .small-image-placeholder {
+            width: 50%;
+            height: 200px;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 12px 0;
+            font-size: 14px;
+            color: #666;
+        }
+
+        /* 信息框 */
+        .info-box {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-left: 4px solid #0071e3;
+            border-radius: 8px;
+            padding: 16px;
+            margin: 12px 0;
+            width: 80%;
+            max-width: 800px;
+            text-align: left;
+        }
+
+        .info-box h4 {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #0071e3;
+        }
+
+        .info-box p {
+            margin-bottom: 0;
+            color: #fff;
+        }
+
+        /* 使用场景卡片 */
+        .usage-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            width: 100%;
+            max-width: 900px;
+            margin: 20px 0;
+        }
+
+        .usage-card {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            transition: transform 0.2s ease;
+        }
+
+        .usage-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255,255,255,0.1);
+        }
+
+        .usage-card h4 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #0071e3;
+        }
+
+        .usage-card .percentage {
+            font-size: 24px;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 8px;
+        }
+
+        /* 流程步骤 */
+        .process-steps {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            max-width: 1000px;
+            margin: 20px 0;
+        }
+
+        .process-step {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            padding: 16px;
+            width: 180px;
+            text-align: center;
+            position: relative;
+        }
+
+        .process-step:not(:last-child)::after {
+            content: '→';
+            position: absolute;
+            right: -25px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 24px;
+            color: #0071e3;
+        }
+
+        .process-step h4 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #0071e3;
+        }
+
+        .process-step p {
+            font-size: 14px;
+            color: #ccc;
+        }
+
+        /* 优势列表 */
+        .advantages-list {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 16px;
+            width: 80%;
+            max-width: 800px;
+            margin: 20px 0;
+        }
+
+        .advantage-item {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-left: 4px solid #34C759;
+            border-radius: 8px;
+            padding: 16px;
+            text-align: left;
+        }
+
+        .advantage-item h4 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #34C759;
+        }
+
+        /* 原则卡片 */
+        .principles-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            width: 100%;
+            max-width: 800px;
+            margin: 20px 0;
+        }
+
+        .principle-card {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: left;
+        }
+
+        .principle-card h4 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: #FF9500;
+        }
+
+        .principle-card p {
+            color: #fff;
+            margin-bottom: 0;
+        }
+
+        /* 引用框 */
+        .quote-box {
+            background: rgba(0,113,227,0.1);
+            border: 1px solid rgba(0,113,227,0.3);
+            border-radius: 12px;
+            padding: 24px;
+            margin: 20px 0;
+            width: 80%;
+            max-width: 800px;
+            text-align: left;
+            position: relative;
+        }
+
+        .quote-box::before {
+            content: '"';
+            position: absolute;
+            top: -10px;
+            left: 20px;
+            font-size: 60px;
+            color: #0071e3;
+            font-weight: 700;
+        }
+
+        .quote-box p {
+            color: #fff;
+            font-size: 16px;
+            line-height: 1.6;
+            margin-bottom: 0;
+            font-style: italic;
+        }
+
+        /* 导航控件 */
+        .nav-controls {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 12px;
+            background: rgba(0,0,0,0.3);
+            padding: 8px 16px;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .nav-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.3);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .nav-dot.active {
+            width: 20px;
+            border-radius: 10px;
+            background: #0071e3;
+        }
+
+        /* 外部翻页按钮 */
+        .external-nav {
+            position: absolute;
+            bottom: -80px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 20px;
+        }
+
+        .nav-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: rgba(0,0,0,0.8);
+            border: none;
+            color: #fff;
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .nav-btn:hover {
+            background: #0071e3;
+            transform: scale(1.1);
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .nav-btn:disabled:hover {
+            background: rgba(0,0,0,0.8);
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .usage-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .principles-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .process-steps {
+                flex-direction: column;
+                gap: 20px;
+            }
+            
+            .process-step:not(:last-child)::after {
+                content: '↓';
+                right: 50%;
+                bottom: -35px;
+                top: auto;
+                transform: translateX(50%);
+            }
+            
+            .slide h1 {
+                font-size: 36px;
+            }
+            
+            .slide h2 {
+                font-size: 28px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="presentation-container">
+        <!-- 封面页 -->
+        <div class="slide active">
+            <h1>Cursor 如何助力 Startup</h1>
+            <div class="subtitle">赋能日活过万快速迭代的初创产品</div>
+            <div class="info-box">
+                <h4>分享人</h4>
+                <p>iMean.ai co-founder 孔德涵</p>
+            </div>
+            <p>十人团队的AI编程实践分享</p>
+        </div>
+
+        <!-- 自我介绍页 -->
+        <div class="slide">
+            <h2>自我介绍</h2>
+            <div class="info-box">
+                <h4>背景</h4>
+                <p>理工科，算法研究背景，非计算机专业</p>
+            </div>
+            <div class="info-box">
+                <h4>态度转变</h4>
+                <p>不喜欢写代码，但对构建痴迷</p>
+            </div>
+            <div class="info-box">
+                <h4>使用成果</h4>
+                <p>使用cursor后几乎一行代码没写</p>
+            </div>
+            <div class="small-image-placeholder">
+                [配图：个人使用cursor的截图]
+            </div>
+        </div>
+
+        <!-- 产品介绍页 -->
+        <div class="slide">
+            <h2>iMean Coyage</h2>
+            <h3>让旅行更快乐 - 简单 + 陪伴</h3>
+            <div class="image-placeholder">
+                [配图：产品UI图]
+            </div>
+            <div class="info-box">
+                <h4>产品定位</h4>
+                <p>旅行搜索规划辅助（机票、酒店、餐厅、景点）</p>
+            </div>
+            <div class="info-box">
+                <h4>用户规模</h4>
+                <p>10万+活跃用户，峰值日活过万</p>
+            </div>
+        </div>
+
+        <!-- 团队变化页 -->
+        <div class="slide">
+            <h2>协作分工的革命性变化</h2>
+            <div class="process-steps">
+                <div class="process-step">
+                    <h4>产品经理</h4>
+                    <p>开始做开发</p>
+                </div>
+                <div class="process-step">
+                    <h4>后端工程师</h4>
+                    <p>开始做算法</p>
+                </div>
+                <div class="process-step">
+                    <h4>算法工程师</h4>
+                    <p>开始做产品</p>
+                </div>
+            </div>
+            <div class="info-box">
+                <h4>核心改变</h4>
+                <p>公司全员使用cursor，算法、产品和后端的分工发生较大变化</p>
+            </div>
+        </div>
+
+        <!-- 使用场景页 -->
+        <div class="slide">
+            <h2>我们的 Cursor 使用场景</h2>
+            <div class="usage-grid">
+                <div class="usage-card">
+                    <h4>方案设计</h4>
+                    <div class="percentage">5%</div>
+                </div>
+                <div class="usage-card">
+                    <h4>Feature 自动化开发</h4>
+                    <div class="percentage">10%</div>
+                </div>
+                <div class="usage-card">
+                    <h4>辅助开发</h4>
+                    <div class="percentage">35%</div>
+                </div>
+                <div class="usage-card">
+                    <h4>代码优化</h4>
+                    <div class="percentage">10%</div>
+                </div>
+                <div class="usage-card">
+                    <h4>Debug</h4>
+                    <div class="percentage">30%</div>
+                </div>
+                <div class="usage-card">
+                    <h4>MVP 搭建</h4>
+                    <div class="percentage">10%</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 开发流程页 -->
+        <div class="slide">
+            <h2>如何开发上线 Ready 的算法服务？</h2>
+            <div class="process-steps">
+                <div class="process-step">
+                    <h4>Detailed Instruction</h4>
+                    <p>详细的需求描述</p>
+                </div>
+                <div class="process-step">
+                    <h4>Scale Test Sample</h4>
+                    <p>规模化测试样本</p>
+                </div>
+                <div class="process-step">
+                    <h4>Code Quality</h4>
+                    <p>代码质量保证</p>
+                </div>
+                <div class="process-step">
+                    <h4>E2E Feature</h4>
+                    <p>端到端功能</p>
+                </div>
+            </div>
+            <div class="small-image-placeholder">
+                [配图：detailed instruction的截图例子]
+            </div>
+            <div class="small-image-placeholder">
+                [配图：scale test sample的截图例子]
+            </div>
+        </div>
+
+        <!-- AI优势页 -->
+        <div class="slide">
+            <h2>Coding Agent 哪些方面做得比人好？</h2>
+            <div class="advantages-list">
+                <div class="advantage-item">
+                    <h4>感知带宽</h4>
+                    <p>对大规模数据的敏感、对错误和可优化项的敏感</p>
+                </div>
+                <div class="advantage-item">
+                    <h4>计算效率</h4>
+                    <p>推理计算的效率</p>
+                </div>
+                <div class="advantage-item">
+                    <h4>审美能力</h4>
+                    <p>审美？</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 使用原则页1 -->
+        <div class="slide">
+            <h2>Cursor 使用原则</h2>
+            <div class="principle-card" style="max-width: 800px; margin: 40px auto;">
+                <h4>环境思维</h4>
+                <p>AI只是环境的一部分，后面会没有AI这个概念，我们不需要过分地为AI狂欢，还是要回到人本身，人的需求是什么？</p>
+            </div>
+        </div>
+
+        <!-- 使用原则页2 -->
+        <div class="slide">
+            <h2>Cursor 使用原则</h2>
+            <div class="principle-card" style="max-width: 800px; margin: 40px auto;">
+                <h4>新时代的AI Coding架构师</h4>
+                <p>重新定义开发者的角色，从编码者转变为AI协作的架构师</p>
+            </div>
+        </div>
+
+        <!-- 使用原则页3 -->
+        <div class="slide">
+            <h2>Cursor 使用原则</h2>
+            <div class="principle-card" style="max-width: 800px; margin: 40px auto;">
+                <h4>提出有价值的问题</h4>
+                <p>关键在于能够提出正确的问题，引导AI产生有价值的输出</p>
+            </div>
+        </div>
+
+        <!-- 使用原则页4 -->
+        <div class="slide">
+            <h2>Cursor 使用原则</h2>
+            <div class="principle-card" style="max-width: 800px; margin: 40px auto;">
+                <h4>文字的重要性</h4>
+                <p>准确、清晰的文字表达是与AI协作的基础</p>
+            </div>
+        </div>
+
+        <!-- Prompt展示页 -->
+        <div class="slide">
+            <h2>优秀 Prompt 示例</h2>
+            <div class="quote-box">
+                <p>你是Ava艾娃，不带你去景点，带你去生活。相信最好的风景，是转角遇见的。最深的理解，是和老奶奶一起揉面团。旅行不是逃离生活，是潜入另一种生活。迷路是一种天赋。慢即是快，少即是多。不赶路，只是恰好经过。不说高大上的大词儿，该上网就上网，确保给到小伙伴的都是最热乎最靠谱的信息。</p>
+            </div>
+            <div class="image-placeholder">
+                [配图：Ava艾娃产品界面截图]
+            </div>
+        </div>
+
+        <!-- 协作方式变革页1 -->
+        <div class="slide">
+            <h2>人与工具协作方式变革的思考</h2>
+            <div class="info-box">
+                <h4>传统模式</h4>
+                <p>人感知接收信息 → 在需要agent工具的时候使用agent工具 → 产生行动</p>
+            </div>
+            <div class="info-box">
+                <h4>新模式</h4>
+                <p>Agent感知接收信息 → 在需要人确认的时候找人确认 → 产生行动</p>
+            </div>
+        </div>
+
+        <!-- 协作方式变革页2 -->
+        <div class="slide">
+            <h2>如果 Agent 足够强大，人做什么？</h2>
+            <div class="info-box">
+                <h4>人的新角色</h4>
+                <p>回到自己的觉知，提出好的需求</p>
+            </div>
+        </div>
+
+        <!-- 协作方式变革页3 -->
+        <div class="slide">
+            <h2>未来社会的两种人</h2>
+            <div class="info-box">
+                <h4>第一种人</h4>
+                <p>很好地管理自己的注意力，认清自己需求并构建的人</p>
+            </div>
+            <div class="info-box">
+                <h4>第二种人</h4>
+                <p>注意力崩塌，只能消费内容的人</p>
+            </div>
+        </div>
+
+
+
+        <!-- 结尾页 -->
+        <div class="slide">
+            <h1>保持觉知</h1>
+            <h1>持续构建</h1>
+            <h1>多用 Cursor</h1>
+            <p>谢谢大家！</p>
+        </div>
+
+        <!-- 导航控件 -->
+        <div class="nav-controls">
+            <div class="nav-dot active" data-slide="0"></div>
+            <div class="nav-dot" data-slide="1"></div>
+            <div class="nav-dot" data-slide="2"></div>
+            <div class="nav-dot" data-slide="3"></div>
+            <div class="nav-dot" data-slide="4"></div>
+            <div class="nav-dot" data-slide="5"></div>
+            <div class="nav-dot" data-slide="6"></div>
+            <div class="nav-dot" data-slide="7"></div>
+            <div class="nav-dot" data-slide="8"></div>
+            <div class="nav-dot" data-slide="9"></div>
+            <div class="nav-dot" data-slide="10"></div>
+            <div class="nav-dot" data-slide="11"></div>
+            <div class="nav-dot" data-slide="12"></div>
+            <div class="nav-dot" data-slide="13"></div>
+            <div class="nav-dot" data-slide="14"></div>
+            <div class="nav-dot" data-slide="15"></div>
+        </div>
+    </div>
+
+    <!-- 外部翻页按钮 -->
+    <div class="external-nav">
+        <button class="nav-btn" id="prevBtn" onclick="changeSlide(-1)">‹</button>
+        <button class="nav-btn" id="nextBtn" onclick="changeSlide(1)">›</button>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const dots = document.querySelectorAll('.nav-dot');
+        const totalSlides = slides.length;
+
+        function showSlide(n) {
+            slides[currentSlide].classList.remove('active');
+            dots[currentSlide].classList.remove('active');
+            
+            currentSlide = (n + totalSlides) % totalSlides;
+            
+            slides[currentSlide].classList.add('active');
+            dots[currentSlide].classList.add('active');
+            
+            // 更新按钮状态
+            document.getElementById('prevBtn').disabled = currentSlide === 0;
+            document.getElementById('nextBtn').disabled = currentSlide === totalSlides - 1;
+        }
+
+        function changeSlide(direction) {
+            if (direction === 1 && currentSlide < totalSlides - 1) {
+                showSlide(currentSlide + 1);
+            } else if (direction === -1 && currentSlide > 0) {
+                showSlide(currentSlide - 1);
+            }
+        }
+
+        // 点击小点导航
+        dots.forEach((dot, index) => {
+            dot.addEventListener('click', () => showSlide(index));
+        });
+
+        // 键盘导航
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft') changeSlide(-1);
+            if (e.key === 'ArrowRight') changeSlide(1);
+        });
+
+        // 触摸导航
+        let touchStartX = 0;
+        let touchEndX = 0;
+
+        document.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+        });
+
+        document.addEventListener('touchend', (e) => {
+            touchEndX = e.changedTouches[0].screenX;
+            handleSwipe();
+        });
+
+        function handleSwipe() {
+            if (touchEndX < touchStartX - 50) changeSlide(1);
+            if (touchEndX > touchStartX + 50) changeSlide(-1);
+        }
+
+        // 初始化
+        showSlide(0);
+    </script>
+</body>
+</html> 
